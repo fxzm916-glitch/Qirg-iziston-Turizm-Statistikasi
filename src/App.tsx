@@ -11,6 +11,45 @@ import {
   BarChart3, PieChart, Activity, Compass, ArrowUpRight, Heart, Mountain, Sun, Moon
 } from 'lucide-react';
 
+// Directional 3D tilt interactive card component
+function InteractiveCard({ children, className = "", onClick }: { children: React.ReactNode, className?: string, onClick?: () => void }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [transformStyle, setTransformStyle] = useState("");
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const xc = rect.width / 2;
+    const yc = rect.height / 2;
+    const dx = (x - xc) / xc;
+    const dy = (y - yc) / yc;
+    
+    const tiltX = dy * -6;
+    const tiltY = dx * 6;
+
+    setTransformStyle(`perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateY(-3px)` );
+  };
+
+  const handleMouseLeave = () => {
+    setTransformStyle("perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)");
+  };
+
+  return (
+    <div
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      onClick={onClick}
+      style={{ transform: transformStyle, transition: "transform 0.15s cubic-bezier(0.16, 1, 0.3, 1)" }}
+      className={className}
+    >
+      {children}
+    </div>
+  );
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<'overview' | 'infrastructure' | 'brands' | 'performance' | 'awards' | 'nature' | 'halal_eco'>('overview');
   const [searchQuery, setSearchQuery] = useState('');
@@ -319,7 +358,7 @@ export default function App() {
               { id: 'overview', label: 'Statistika', icon: Activity },
               { id: 'infrastructure', label: 'Infratuzilma', icon: Building2 },
               { id: 'brands', label: 'Brendlar', icon: Globe },
-              { id: 'performance', label: 'Faoliyat', icon: TrendingUp },
+              { id: 'performance', label: 'Sig‘im va Faoliyat', icon: TrendingUp },
               { id: 'awards', label: 'Mukofotlar', icon: Award },
               { id: 'nature', label: 'Tabiat', icon: Trees },
               { id: 'halal_eco', label: 'Halal & Ekologiya', icon: ShieldCheck },
@@ -385,7 +424,7 @@ export default function App() {
         {/* CINEMATIC HERO SLIDER & KPI SYSTEM */}
         {activeTab === 'overview' && (
           <div className="space-y-8 sm:space-y-12">
-            <div className={`${glassStyle} p-5 sm:p-8 lg:p-12 rounded-3xl relative overflow-hidden shadow-2xl`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-8 lg:p-12 rounded-3xl relative overflow-hidden shadow-2xl`}>
               <div 
                 className="absolute inset-0 opacity-20 mix-blend-overlay pointer-events-none cursor-pointer"
                 onClick={() => handleImageUploadTrigger(currentSlide.id)}
@@ -438,7 +477,7 @@ export default function App() {
                 ].map((kpi, idx) => {
                   const Icon = kpi.icon;
                   return (
-                    <div key={idx} className={`${glassStyle} p-4 sm:p-5 rounded-2xl relative group border ${isDarkMode ? 'border-sky-500/25' : 'border-sky-400/40'}`}>
+                    <InteractiveCard key={idx} className={`${glassStyle} p-4 sm:p-5 rounded-2xl relative group border ${isDarkMode ? 'border-sky-500/25' : 'border-sky-400/40'}`}>
                       <div className="flex items-center justify-between mb-2 sm:mb-3">
                         <span className={`text-[10px] sm:text-xs uppercase tracking-wider font-mono ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>KPI 0{idx+1}</span>
                         <div className={`p-1.5 sm:p-2 rounded-xl border ${isDarkMode ? 'bg-sky-500/20 border-sky-400/30 text-sky-300' : 'bg-blue-500/20 border-blue-400/30 text-blue-700'}`}>
@@ -447,11 +486,11 @@ export default function App() {
                       </div>
                       <div className={`text-xl sm:text-2xl lg:text-3xl font-heading font-bold ${kpi.color} mb-1`}>{kpi.title}</div>
                       <div className={`text-[11px] sm:text-xs ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>{kpi.sub}</div>
-                    </div>
+                    </InteractiveCard>
                   );
                 })}
               </div>
-            </div>
+            </InteractiveCard>
 
             {/* KYRGYZSTAN DESTINATIONS PHOTO SHOWCASE */}
             <div className="space-y-6">
@@ -467,7 +506,7 @@ export default function App() {
                 {kyrgyzstanDestinations.map((dest) => {
                   const imgUrl = getImg(dest.key, dest.defaultImage);
                   return (
-                    <div key={dest.key} className={`${glassStyle} rounded-2xl overflow-hidden border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'} flex flex-col group`}>
+                    <InteractiveCard key={dest.key} className={`${glassStyle} rounded-2xl overflow-hidden border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'} flex flex-col group`}>
                       <div 
                         className="h-44 sm:h-48 overflow-hidden relative cursor-pointer"
                         onClick={() => handleImageUploadTrigger(dest.key)}
@@ -488,7 +527,7 @@ export default function App() {
                           <ChevronRight className="w-4 h-4" />
                         </div>
                       </div>
-                    </div>
+                    </InteractiveCard>
                   );
                 })}
               </div>
@@ -496,7 +535,7 @@ export default function App() {
 
             {/* PANEL 1 CONTENT: NATIONAL TOURISM OVERVIEW */}
             <div className="space-y-8">
-              <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4`}>
+              <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4`}>
                 <div>
                   <div className={`text-xs font-semibold uppercase tracking-wider mb-1 flex items-center space-x-2 ${isDarkMode ? 'text-sky-300' : 'text-blue-700'}`}>
                     <Activity className="w-4 h-4" />
@@ -508,11 +547,11 @@ export default function App() {
                 <span className={`px-3 py-1.5 rounded-xl border text-xs font-mono shrink-0 ${isDarkMode ? 'bg-sky-500/20 border-sky-400/40 text-sky-200' : 'bg-blue-500/20 border-blue-400/40 text-blue-800'}`}>
                   Manba: Milliy statistika qo‘mitasi
                 </span>
-              </div>
+              </InteractiveCard>
 
               {/* Tourist Arrivals & Economic Stats Tables */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+                <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
                   <h3 className={`text-base sm:text-lg font-heading font-semibold mb-4 flex items-center space-x-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                     <Users className="w-5 h-5 text-sky-400 shrink-0" />
                     <span>2023–2025-yillarda dam olgan turistlar soni</span>
@@ -542,9 +581,9 @@ export default function App() {
                   <div className={`mt-4 p-3 rounded-xl border text-xs ${isDarkMode ? 'bg-amber-500/20 border-amber-500/30 text-amber-100' : 'bg-amber-100 border-amber-300 text-amber-900'}`}>
                     <strong>Metodologik izoh:</strong> 2023–2024-yil ochiq statistik jadvali bilan 2025-yil bo‘yicha e’lon qilingan 5.31 mln ko‘rsatkichining hisoblash kesimi bir xil ekanligi alohida tekshirilishi kerak. Ularni avtomatik ravishda yagona uzluksiz qator deb qabul qilmaslik lozim.
                   </div>
-                </div>
+                </InteractiveCard>
 
-                <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+                <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
                   <h3 className={`text-base sm:text-lg font-heading font-semibold mb-4 flex items-center space-x-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                     <DollarSign className="w-5 h-5 text-violet-400 shrink-0" />
                     <span>2023–2025-yillarda turizmning iqtisodiy ko‘rsatkichlari</span>
@@ -571,11 +610,11 @@ export default function App() {
                       </tbody>
                     </table>
                   </div>
-                </div>
+                </InteractiveCard>
               </div>
 
               {/* 2026 Jan-Sep Results Block */}
-              <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+              <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
                   <div>
                     <h3 className={`text-lg sm:text-xl font-heading font-bold flex items-center space-x-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
@@ -596,7 +635,7 @@ export default function App() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </InteractiveCard>
             </div>
           </div>
         )}
@@ -604,16 +643,16 @@ export default function App() {
         {/* PANEL 2 CONTENT: HOTEL & ACCOMMODATION INFRASTRUCTURE */}
         {activeTab === 'infrastructure' && (
           <div className="space-y-8">
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
               <div className={`text-xs font-semibold uppercase tracking-wider mb-1 flex items-center space-x-2 ${isDarkMode ? 'text-sky-300' : 'text-blue-700'}`}>
                 <Building2 className="w-4 h-4" />
                 <span>Panel 2 - Infratuzilma</span>
               </div>
               <h2 className={`text-xl sm:text-2xl lg:text-3xl font-heading font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Mehmonxonalar va Joylashtirish Infratuzilmasi</h2>
               <p className={`text-xs sm:text-sm mt-1 ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>2023, 2024 va 2025-yillardagi barcha tasdiqlangan aniq obyektlar va turlar.</p>
-            </div>
+            </InteractiveCard>
 
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
               <h3 className={`text-base sm:text-lg font-heading font-semibold mb-4 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>2023-yilgi Asosiy Sanoat Ko‘rsatkichlari</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {infrastructure2023_details.map((item, idx) => (
@@ -623,10 +662,10 @@ export default function App() {
                   </div>
                 ))}
               </div>
-            </div>
+            </InteractiveCard>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+              <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                   <h3 className={`text-base sm:text-lg font-heading font-semibold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>2024-yil: Dam olish muassasalari (Jami 179 ta)</h3>
                   <span className={`text-xs font-mono px-2.5 py-1 rounded-lg shrink-0 w-max ${isDarkMode ? 'bg-sky-500/20 text-sky-200' : 'bg-blue-100 text-blue-800'}`}>Rasmiy ro‘yxat</span>
@@ -639,9 +678,9 @@ export default function App() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </InteractiveCard>
 
-              <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+              <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                   <h3 className={`text-base sm:text-lg font-heading font-semibold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>2025-yil: Kengaytirilgan Infratuzilma</h3>
                   <span className={`text-xs font-mono px-2.5 py-1 rounded-lg shrink-0 w-max ${isDarkMode ? 'bg-emerald-500/20 text-emerald-200' : 'bg-emerald-100 text-emerald-800'}`}>Issiqko‘l: 2,316 ta mehmon uyi</span>
@@ -657,10 +696,10 @@ export default function App() {
                 <div className={`mt-4 p-3 rounded-xl border text-xs ${isDarkMode ? 'bg-sky-500/20 border-sky-400/30 text-sky-100' : 'bg-blue-100 border-blue-300 text-blue-900'}`}>
                   <strong>Muhim:</strong> 2023-yildagi 600 ta, 2024-yildagi 179 ta va 2025-yildagi 842 ta ko‘rsatkichlar turli statistik toifalarni qamrab oladi. Ular bir xil obyektlar sonining to‘g‘ridan-to‘g‘ri yillik dinamikasi sifatida ko‘rsatilmasin.
                 </div>
-              </div>
+              </InteractiveCard>
             </div>
 
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
               <h3 className={`text-base sm:text-lg font-heading font-semibold mb-4 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Joylashtirish obyektlarining asosiy turlari</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 {[
@@ -674,41 +713,41 @@ export default function App() {
                   </div>
                 ))}
               </div>
-            </div>
+            </InteractiveCard>
           </div>
         )}
 
         {/* PANEL 3 CONTENT: INTERNATIONAL HOTEL BRANDS */}
         {activeTab === 'brands' && (
           <div className="space-y-8">
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
               <div className={`text-xs font-semibold uppercase tracking-wider mb-1 flex items-center space-x-2 ${isDarkMode ? 'text-sky-300' : 'text-blue-700'}`}>
                 <Globe className="w-4 h-4" />
                 <span>Panel 3 - Xalqaro Brendlar</span>
               </div>
               <h2 className={`text-xl sm:text-2xl lg:text-3xl font-heading font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Xalqaro Mehmonxona Brendlari va Franchayzing</h2>
               <p className={`text-xs sm:text-sm mt-1 ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>CMWP 2025 mehmonxona bozori tadqiqotiga ko‘ra to‘liq ma'lumotlar va guruhlar.</p>
-            </div>
+            </InteractiveCard>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className={`${glassStyle} p-5 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+              <InteractiveCard className={`${glassStyle} p-5 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
                 <span className={`text-xs uppercase font-mono ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Xalqaro xonalar fondi</span>
                 <div className="text-2xl sm:text-3xl font-heading font-bold text-sky-400 mt-1">585 ta</div>
                 <span className={`text-xs mt-1 block ${isDarkMode ? 'text-slate-200' : 'text-slate-600'}`}>2020–2025 yillarda 38% o'sish</span>
-              </div>
-              <div className={`${glassStyle} p-5 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+              </InteractiveCard>
+              <InteractiveCard className={`${glassStyle} p-5 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
                 <span className={`text-xs uppercase font-mono ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Xalqaro brendlar</span>
                 <div className="text-2xl sm:text-3xl font-heading font-bold text-violet-400 mt-1">4 ta</div>
                 <span className={`text-xs mt-1 block ${isDarkMode ? 'text-slate-200' : 'text-slate-600'}`}>Hyatt, Sheraton, Novotel, Ramada</span>
-              </div>
-              <div className={`${glassStyle} p-5 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+              </InteractiveCard>
+              <InteractiveCard className={`${glassStyle} p-5 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
                 <span className={`text-xs uppercase font-mono ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Bishkekdagi ulushi</span>
                 <div className="text-2xl sm:text-3xl font-heading font-bold text-emerald-400 mt-1">100%</div>
                 <span className={`text-xs mt-1 block ${isDarkMode ? 'text-slate-200' : 'text-slate-600'}`}>Poytaxtda markazlashgan</span>
-              </div>
+              </InteractiveCard>
             </div>
 
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
               <h3 className={`text-base sm:text-lg font-heading font-semibold mb-4 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Xalqaro mehmonxona guruhlari va brendlari</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs sm:text-sm min-w-[300px]">
@@ -728,9 +767,9 @@ export default function App() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </InteractiveCard>
 
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
               <h3 className={`text-base sm:text-lg font-heading font-semibold mb-4 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Bishkekdagi xalqaro mehmonxonalar va xonalar soni (Jami 545 ta)</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs sm:text-sm min-w-[340px]">
@@ -755,23 +794,23 @@ export default function App() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </InteractiveCard>
           </div>
         )}
 
         {/* PANEL 4 CONTENT: HOTEL CAPACITY & PERFORMANCE */}
         {activeTab === 'performance' && (
           <div className="space-y-8">
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
               <div className={`text-xs font-semibold uppercase tracking-wider mb-1 flex items-center space-x-2 ${isDarkMode ? 'text-sky-300' : 'text-blue-700'}`}>
                 <TrendingUp className="w-4 h-4" />
                 <span>Panel 4 - Sig‘im va Faoliyat</span>
               </div>
               <h2 className={`text-xl sm:text-2xl lg:text-3xl font-heading font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Mehmonxona Sig‘imi va Operatsion Faoliyati</h2>
               <p className={`text-xs sm:text-sm mt-1 ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>2024-yil sanatoriy va dam olish muassasalarida xizmat ko‘rsatilgan jami 758,623 nafar mehmonlarning to‘liq taqsimoti.</p>
-            </div>
+            </InteractiveCard>
 
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
               <h3 className={`text-base sm:text-lg font-heading font-semibold mb-4 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>2024-yil sanatoriy va dam olish muassasalari bo‘yicha batafsil statistika</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs sm:text-sm min-w-[340px]">
@@ -795,24 +834,24 @@ export default function App() {
                 <span>Jami xizmat ko‘rsatilganlar:</span>
                 <span className="text-sky-400 font-mono">758,623 kishi</span>
               </div>
-            </div>
+            </InteractiveCard>
           </div>
         )}
 
         {/* PANEL 5 CONTENT: HOTEL AWARDS */}
         {activeTab === 'awards' && (
           <div className="space-y-8">
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
               <div className={`text-xs font-semibold uppercase tracking-wider mb-1 flex items-center space-x-2 ${isDarkMode ? 'text-sky-300' : 'text-blue-700'}`}>
                 <Award className="w-4 h-4" />
                 <span>Panel 5 - Mukofotlar</span>
               </div>
               <h2 className={`text-xl sm:text-2xl lg:text-3xl font-heading font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Xalqaro Mehmonxona Mukofotlari va E’tirof</h2>
               <p className={`text-xs sm:text-sm mt-1 ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>World Travel Awards va boshqa xalqaro mukofotlar bo'yicha to'liq statistika.</p>
-            </div>
+            </InteractiveCard>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+              <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
                 <h3 className={`text-base sm:text-lg font-heading font-semibold mb-4 flex items-center space-x-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                   <Star className="w-5 h-5 text-amber-400 shrink-0" />
                   <span>World Travel Awards G‘oliblari (2023–2026)</span>
@@ -828,9 +867,9 @@ export default function App() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </InteractiveCard>
 
-              <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+              <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
                 <h3 className={`text-base sm:text-lg font-heading font-semibold mb-4 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>2025–2026 Yillar Nominantlari</h3>
                 <div className="space-y-3">
                   {nominees2025_2026.map((nominee, idx) => (
@@ -840,10 +879,10 @@ export default function App() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </InteractiveCard>
             </div>
 
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
               <h3 className={`text-base sm:text-lg font-heading font-semibold mb-4 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Boshqa Xalqaro Mukofot Yo‘nalishlari</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {otherAwards.map((award, idx) => (
@@ -853,51 +892,51 @@ export default function App() {
                   </div>
                 ))}
               </div>
-            </div>
+            </InteractiveCard>
           </div>
         )}
 
         {/* PANEL 6 CONTENT: NATURE PARKS */}
         {activeTab === 'nature' && (
           <div className="space-y-8">
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
               <div className={`text-xs font-semibold uppercase tracking-wider mb-1 flex items-center space-x-2 ${isDarkMode ? 'text-sky-300' : 'text-blue-700'}`}>
                 <Trees className="w-4 h-4" />
                 <span>Panel 6 - Tabiat Bog‘lari</span>
               </div>
               <h2 className={`text-xl sm:text-2xl lg:text-3xl font-heading font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>2025-yil Milliy Tabiat Bog‘lari Statistikasi</h2>
               <p className={`text-xs sm:text-sm mt-1 ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>Qirg‘izistonning 8 ta asosiy tabiat bog‘iga tashrif buyurgan 271,000+ kishining to‘liq toifalar bo‘yicha taqsimoti.</p>
-            </div>
+            </InteractiveCard>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {natureParks2025.map((item, idx) => (
-                <div key={idx} className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'} text-center`}>
+                <InteractiveCard key={idx} className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'} text-center`}>
                   <span className={`text-xs block mb-2 font-mono uppercase ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{item.category}</span>
                   <div className="text-2xl sm:text-3xl font-heading font-bold text-emerald-400">{item.count.toLocaleString()}</div>
                   <span className={`text-xs mt-1 block ${isDarkMode ? 'text-slate-200' : 'text-slate-600'}`}>Tashrif buyuruvchilar</span>
-                </div>
+                </InteractiveCard>
               ))}
             </div>
 
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'} text-center`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'} text-center`}>
               <span className={`text-xs block mb-1 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Jami Tabiat Bog‘lari Tashriflari (8 ta bog‘)</span>
               <div className={`text-3xl sm:text-4xl font-heading font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>271,080 nafar</div>
               <p className={`text-xs mt-2 ${isDarkMode ? 'text-slate-200' : 'text-slate-600'}`}>Mahalliy va xorijiy sayyohlar uchun maxsus qo‘riqlanadigan hududlar.</p>
-            </div>
+            </InteractiveCard>
           </div>
         )}
 
         {/* PANEL 7 CONTENT: HALAL & ECO HOTELS */}
         {activeTab === 'halal_eco' && (
           <div className="space-y-8">
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl`}>
               <div className={`text-xs font-semibold uppercase tracking-wider mb-1 flex items-center space-x-2 ${isDarkMode ? 'text-sky-300' : 'text-blue-700'}`}>
                 <ShieldCheck className="w-4 h-4" />
                 <span>Panel 7 - Halal va Ekologiya</span>
               </div>
               <h2 className={`text-xl sm:text-2xl lg:text-3xl font-heading font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Halal, Muslim-Friendly va Green Alliance Ekologik Reyestri</h2>
               <p className={`text-xs sm:text-sm mt-1 ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>Barcha 10 ta halal mehmonxonalar, 5 yulduzli Sanatorium Kazakhstan va Green Alliance KG tomonidan sertifikatlangan barcha obyektlar.</p>
-            </div>
+            </InteractiveCard>
 
             {/* Search and Filters */}
             <div className={`${glassStyle} p-4 rounded-2xl flex flex-col sm:flex-row gap-3 items-center justify-between`}>
@@ -927,7 +966,7 @@ export default function App() {
             </div>
 
             {/* Halal Hotels Table */}
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-sky-500/30' : 'border-sky-400/40'}`}>
               <h3 className={`text-base sm:text-lg font-heading font-semibold mb-4 flex items-center space-x-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                 <Heart className="w-5 h-5 text-rose-400 shrink-0" />
                 <span>Bishkek shahridagi Halal / Muslim-Friendly Mehmonxonalar (10 ta)</span>
@@ -956,10 +995,10 @@ export default function App() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </InteractiveCard>
 
             {/* 5 Star Special Object */}
-            <div className={`p-5 sm:p-6 rounded-2xl border border-amber-500/40 ${isDarkMode ? 'bg-gradient-to-r from-amber-500/20 to-transparent glass-panel-dark' : 'bg-gradient-to-r from-amber-100 to-transparent glass-panel-light'}`}>
+            <InteractiveCard className={`p-5 sm:p-6 rounded-2xl border border-amber-500/40 ${isDarkMode ? 'bg-gradient-to-r from-amber-500/20 to-transparent glass-panel-dark' : 'bg-gradient-to-r from-amber-100 to-transparent glass-panel-light'}`}>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <span className="text-xs font-mono text-amber-400 uppercase">Rasmiy 5 Yulduzli Obyekt</span>
@@ -974,10 +1013,10 @@ export default function App() {
                   <Star className="w-5 h-5 sm:w-6 sm:h-6 fill-amber-400" />
                 </div>
               </div>
-            </div>
+            </InteractiveCard>
 
             {/* Green Alliance Eco-certified Properties */}
-            <div className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-emerald-500/40' : 'border-emerald-400/40'}`}>
+            <InteractiveCard className={`${glassStyle} p-5 sm:p-6 rounded-2xl border ${isDarkMode ? 'border-emerald-500/40' : 'border-emerald-400/40'}`}>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
                   <h3 className={`text-base sm:text-lg font-heading font-semibold flex items-center space-x-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
@@ -1023,7 +1062,7 @@ export default function App() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </InteractiveCard>
           </div>
         )}
       </main>
