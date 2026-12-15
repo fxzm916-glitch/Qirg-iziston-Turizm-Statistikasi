@@ -1,0 +1,6 @@
+{
+  "name": "Qirg'iziston Turizm Intellektual Markazi - Next-Gen 3D Platformasi",
+  "description": "Qirg'iziston Respublikasi turizm sanoati, mehmonxona infratuzilmasi, iqtisodiy ko'rsatkichlari va tahliliy ma'lumotlarining 3D/4D interaktiv platformasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
